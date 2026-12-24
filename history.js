@@ -13,9 +13,9 @@
     a.href = url;
     return a;
   };
-  const count = n => n.toLocaleString("ko-KR");
+  const count = n => n.toLocaleString("en-GB");
   const format = s => s.replaceAll("-",".");
-  const names = {next:"미배포"};
+  const names = {next:"Unreleased"};
   const views = Array.from(document.querySelectorAll("[data-view]"));
   const pageSize = 25;
   const byDate = (a,b) => a.date.localeCompare(b.date);
@@ -37,7 +37,7 @@
   for(const row of logs)idx.set(row,searchable([names[row.group],row.group,row.id,row.date,row.title,row.body].join(" ")));
   for(const row of releases)idx.set(row,searchable([row.version,row.date,row.title,row.summary,row.commit,...row.changes,...(row.labels||[])].join(" ")));
   const totalChanges = releases.reduce((n,v)=>n+v.changes.length,0);
-  find("intro").textContent = releases.at(-1).version + "부터 " + releases[0].version + "까지  ·  배포 " + releases.length + "회  ·  변경 사항 " + totalChanges + "건";
+  find("intro").textContent = releases.at(-1).version + " — " + releases[0].version + "  ·  " + releases.length + " releases  ·  " + totalChanges + " changes";
   views[0].querySelector("span").textContent = releases.length;
   views[1].querySelector("span").textContent = count(logs.length);
   let view, page, q, version, order;
@@ -48,19 +48,14 @@
   function changeList(row, expand) {
     const details = el("details", null, "changes");
     details.open = expand;
-    const heading = el("summary","변경 사항 " + row.changes.length + "건");
+    const heading = el("summary",row.changes.length + " changes");
     details.append(heading);
     const list = el("ol");
     row.changes.forEach((change,i) => {
       const entry = el("li");
       const original = el("p",change);
       original.lang = "en";
-      if(row.labels?.[i]){
-        const translated = el("details");
-        translated.open = !!q && searchable(change).includes(q.toLowerCase());
-        translated.append(el("summary",row.labels[i]), original);
-        entry.append(translated);
-      } else entry.append(original);
+      entry.append(original);
       list.append(entry);
     });
     details.append(list);
@@ -70,13 +65,13 @@
     const row = el("article",null,"release");
     const meta = el("div", null, "meta");
     meta.append(link(v.version,hash("releases",{version:v.version})));
-    if(v.date) meta.append(el("span",format(v.date)+" 배포"));
-    else meta.append(el("span",v.sourceDay ? format(v.sourceDay)+" 소스 기준" : "첫 공개판"));
+    if(v.date) meta.append(el("span",format(v.date)+" · Released"));
+    else meta.append(el("span",v.sourceDay ? format(v.sourceDay)+" · Source" : "First release"));
     if(v.commit)meta.append(el("code",v.commit.slice(0,8)));
     const main = el("div");
     main.append(el("h2",v.title),el("p",v.summary));
     const info = el("div",null,"detailbar");
-    if(v.count)info.append(link("작업 로그 "+v.count+"건 →",hash("logs",{version:v.version})));
+    if(v.count)info.append(link(v.count+" commits →",hash("logs",{version:v.version})));
     for(const note of journal.filter(n=>n.version===v.version))main.append(el("h3",note.title),el("p",note.text));
     main.append(info,changeList(v,Boolean(version||q)));
     row.append(meta,main);
@@ -89,7 +84,7 @@
     const body = el("div");
     if(v.body)body.append(el("p",v.body));
     body.append(link(v.id.slice(0,12),hash("logs",{q:v.id})));
-    if(!names[v.group])body.append(link("배포 기록 →",hash("releases",{version:v.group})));
+    if(!names[v.group])body.append(link("Release notes →",hash("releases",{version:v.group})));
     if(v.public)body.append(link("GitHub ↗","https://github.com/linerec/tr1-remastered-remastered/commit/"+v.id));
     row.append(summary,body);
     if(q && v.id.startsWith(q.toLowerCase()))row.open = true;
@@ -97,29 +92,29 @@
   }
   function development(rows) {
     const onlyDrafts = journal.filter(n=>!n.version);
-    find("total").textContent = "배포 전 작업입니다. 실제 배포판의 내용은 달라질 수 있습니다.";
+    find("total").textContent = "Work in progress. These features may change before release.";
     find("switch").href = hash("logs",{version:"next"});
-    find("switch").textContent = "미배포 로그 →";
+    find("switch").textContent = "Unreleased commits →";
     for(const note of onlyDrafts){
       const row = el("article",null,"release");
       const meta = el("div",null,"meta");
       meta.append(el("small",note.tag),el("span",format(note.date)));
       const main = el("div");
       main.append(el("h2",note.title),el("p",note.text));
-      if(note.feature)main.append(link("게임 장면 보기 →","features.html#"+note.feature,"trail"));
+      if(note.feature)main.append(link("View the scene →","features.html#"+note.feature,"trail"));
       row.append(meta,main);
       rows.append(row);
     }
     for(const draft of drafts){
       const row = el("article",null,"release");
       const meta = el("div",null,"meta");
-      meta.append(el("small","개발판"),el("span",draft.version));
+      meta.append(el("small","Development build"),el("span",draft.version));
       const main = el("div");
-      main.append(el("h2","다음 버전의 변경 기록"),changeList(draft,false));
+      main.append(el("h2","What’s changing in the next build"),changeList(draft,false));
       row.append(meta,main);
       rows.append(row);
     }
-    if(!rows.children.length)rows.append(el("p","새 작업 노트를 준비하고 있습니다."));
+    if(!rows.children.length)rows.append(el("p","New notes are on the way."));
   }
   function paint() {
     const isLog = view==="logs", isDraft=view==="development";
@@ -135,17 +130,17 @@
     const pages = isLog ? Math.ceil(filtered.length/pageSize) : 1;
     page = Math.max(1,Math.min(page,pages));
     const start = (page-1)*pageSize;
-    find("total").textContent = (isLog?"작업 로그 ":"배포 버전 ")+count(filtered.length)+(isLog?"건":"개") +
-      (pages>1 ? "  ·  "+page+" / "+pages+" 페이지" : "");
+    find("total").textContent = count(filtered.length)+(isLog?" commits":" releases") +
+      (pages>1 ? "  ·  "+page+" / "+pages+" pages" : "");
     other.href = hash(isLog?"releases":"logs",{q,version:names[version]?"":version,order});
-    other.textContent = isLog ? "배포 이력에서 보기 →" : "작업 로그에서 보기 →";
+    other.textContent = isLog ? "Search releases →" : "Search commits →";
     const part = isLog?filtered.slice(start,start+pageSize):filtered;
     for(const row of part)rows.append(isLog ? logRow(row) : releaseRow(row));
-    if(!part.length)rows.append(el("p","결과가 없습니다. 검색어나 버전 범위를 바꿔 보세요.","empty"));
+    if(!part.length)rows.append(el("p","No matches. Try a different search or version.","empty"));
     if(pages>1){
       const button = (i,label) => {
         const a=link(label || String(i),hash("logs",{version,q,order,page:i}));
-        a.setAttribute("aria-label",i+"페이지");
+        a.setAttribute("aria-label","Page "+i);
         if(i===page)a.setAttribute("aria-current","page");
         pager.append(a);
       };
@@ -166,7 +161,7 @@
       else a.removeAttribute("aria-current");
     }
     const selector=find("version");
-    selector.replaceChildren(new Option("전체 버전",""));
+    selector.replaceChildren(new Option("All versions",""));
     if(view==="logs")for(const [key,label] of Object.entries(names))selector.add(new Option(label,key));
     for(const v of releases)if(view!=="logs" || v.count)selector.add(new Option(v.version,v.version));
     selector.value=params.get("version") || "";

@@ -1,9 +1,9 @@
 "use strict";
 (() => {
   const rides = {
-    country:["저택을 나와 햇빛이 내리는 가로수 길을 달리는 자동차","정문을 지나 교회와 농장, 물레방앗간을 거쳐 도시로 향합니다. M을 눌러 경로를 확인하세요."],
-    garage:["저택 차고의 클래식 자동차와 라라","차고에는 1935년식 엘더미어 식스가 기다립니다. 지붕이 열린 차를 타고 시골길로 나가 보세요."],
-    bus:["시골길에서 라라 옆으로 다가오는 9번 이층 버스","저택과 역을 오가는 9번 버스입니다. 위층에 올라가면 늘 운전하던 길도 다른 높이에서 보입니다."]
+    country:["A car on the tree-lined road out of the estate","The road into town passes a church, farms and a watermill. Press M to check the route."],
+    garage:["Lara with a vintage car in the garage","Your 1935 Eldermere Six is waiting in the garage. Take it out for an open-top drive through the countryside."],
+    bus:["The number 9 double-decker approaching Lara","The number 9 runs between the estate and the station. Head upstairs for a different view of a familiar drive."]
   };
   const choices = document.querySelectorAll("[data-ride]");
   const image = document.getElementById("drivePic");
@@ -20,7 +20,7 @@
   const reveal = document.getElementById("reveal");
   reveal.oninput = () => {
     reveal.parentElement.style.setProperty("--split",reveal.value+"%");
-    reveal.setAttribute("aria-valuetext","저녁 "+reveal.value+"%, 눈 "+(100-reveal.value)+"%");
+    reveal.setAttribute("aria-valuetext","Evening "+reveal.value+"%, snow "+(100-reveal.value)+"%");
   };
   reveal.oninput();
   const viewer = document.getElementById("viewer");

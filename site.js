@@ -1,10 +1,10 @@
 'use strict';
 const find = id => document.getElementById(id);
 const shots = [
-  ["gates","저택 정문","석양 아래 열린 저택 정문 앞의 라라"],
-  ["market","시장 광장","사람들로 붐비는 킹스미어의 시장"],
-  ["country","교외의 길","가로수 길을 지나는 자동차"],
-  ["crossing","해가 진 거리","벽돌 건물에 불빛이 비치는 저녁 거리"]
+  ["gates","Manor gates","Lara at the open gates in the evening sun"],
+  ["market","Market Square","Shoppers at Kingsmere market"],
+  ["country","Country road","Driving along a tree-lined lane"],
+  ["crossing","After sunset","Lights on a brick terrace at dusk"]
 ];
 let selected = 0;
 function advance(offset) {
@@ -21,7 +21,7 @@ const choices = document.querySelectorAll(".choice button");
 choices.forEach(btn => btn.onclick = () => {
   for (const b of choices) b.setAttribute("aria-pressed", String(b === btn));
   find("manor").src = "images/" + btn.dataset.scene + ".webp";
-  find("manor").alt = "크로프트 저택의 현관 · " + btn.textContent;
+  find("manor").alt = "Croft Manor entrance · " + btn.textContent;
 });
 for (const item of notes) {
   const row = document.createElement("details");
@@ -39,16 +39,16 @@ for (const item of notes) {
     const link = document.createElement("a");
     link.href = "features.html#" + item.feature;
     link.className = "more";
-    link.textContent = "장면 보기 →";
+    link.textContent = "See the scene →";
     p.append(" ",link);
   }
   find("entries").append(row);
 }
 find("entries").firstElementChild?.setAttribute("open","");
-find("allVersions").textContent = "배포 버전 " + latest.versions + "개 모두 보기 →";
-find("allLogs").textContent = "작업 로그 " + latest.records.toLocaleString("ko-KR") + "건 →";
+find("allVersions").textContent = "All " + latest.versions + " releases →";
+find("allLogs").textContent = latest.records.toLocaleString("en-GB") + " public commits →";
 find("latest").href = "history.html#releases&version=" + latest.version;
-for(const [el,text] of [["small","최근 배포  ·  " + latest.version],["h3",latest.title],["p",latest.summary],["strong","변경 내역 보기 →"]]){
+for(const [el,text] of [["small","Latest release  ·  " + latest.version],["h3",latest.title],["p",latest.summary],["strong","Release notes →"]]){
   const child = document.createElement(el);
   child.textContent = text;
   find("latest").append(child);
