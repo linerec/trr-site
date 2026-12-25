@@ -2,6 +2,7 @@
 // and the original public commit messages come directly from the archive.
 (() => {
   const versions = {
+    '4.1.1':['It waits until you are back','After F2 the game stands still while you send the page from your browser, and goes on when you return to its window.'],
     '4.1.0':['Always up to date, and listening','At every start TRR looks for a new version, fetches only what has changed and starts again. Press F2 in the game to send a problem or an idea on the spot.'],
     '4.0.0':['Kingsmere, a harbour city of 1997','The road from the manor now crosses the ridge to Kingsmere, where nine thousand residents live their own days and remember what Lara does.'],
     '3.0.0':['Building Lara’s Home on your PC','The expanded Home is assembled from your installed trilogy at first launch. Open the garage, take a taxi fare and meet the drivers on the road.'],
