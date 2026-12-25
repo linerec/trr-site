@@ -2,6 +2,7 @@
 // and the original public commit messages come directly from the archive.
 (() => {
   const versions = {
+    '4.2.0':['One button, no account','What you write with F2 goes out with one button and no account. Only the maker of TRR reads it, and neither your name nor your network address is kept.'],
     '4.1.1':['It waits until you are back','After F2 the game stands still while you send the page from your browser, and goes on when you return to its window.'],
     '4.1.0':['Always up to date, and listening','At every start TRR looks for a new version, fetches only what has changed and starts again. Press F2 in the game to send a problem or an idea on the spot.'],
     '4.0.0':['Kingsmere, a harbour city of 1997','The road from the manor now crosses the ridge to Kingsmere, where nine thousand residents live their own days and remember what Lara does.'],
