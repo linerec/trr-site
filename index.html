@@ -47,7 +47,7 @@
 <div class="choice" role="group" aria-label="Change the view of the manor">
 <button aria-pressed="true" data-scene="evening">Dusk</button><button aria-pressed="false" data-scene="rain">Rain</button><button aria-pressed="false" data-scene="snow">Snow</button><button aria-pressed="false" data-scene="night">Night</button>
 </div></div>
-<div class="folio"><span>CROFT MANOR &nbsp; / &nbsp; ENGLAND</span><span>IN-GAME CAPTURE · IN DEVELOPMENT</span></div>
+<div class="folio"><span>CROFT MANOR &nbsp; / &nbsp; ENGLAND</span><span>IN-GAME CAPTURE</span></div>
 <div class="places">
 <article><img src="images/market.webp" loading="lazy" alt="The busy market street"><small>01 &nbsp; MARKET SQUARE</small><h3>A morning at the market</h3><p>Stop between the stalls for a moment. The shoppers passing by have stories to tell one another.</p></article>
 <article><img src="images/country.webp" loading="lazy" alt="A car on a tree-lined road"><small>02 &nbsp; COUNTRY ROADS</small><h3>Take the long way</h3><p>Follow the tree-lined road into town. If you lose your bearings, press <kbd>M</kbd> to unfold the map.</p></article>
@@ -58,16 +58,19 @@
 <div class="kicker">02 &nbsp; / &nbsp; Development journal</div><div class="heading"><h2>Journal</h2><p><a class="more" id="allVersions" href="history.html">All releases →</a></p></div>
 <a id="latest" href="history.html"></a>
 <div class="notebar"><h3>From the workshop</h3><a class="more" id="allLogs" href="history.html#logs">All commits →</a></div><div id="entries"></div>
-<a class="trail" href="history.html#development">See work in progress <span>→</span></a><noscript>Enable JavaScript to read the journal.</noscript>
+<a class="trail" href="history.html">Read the whole journal <span>→</span></a><noscript>Enable JavaScript to read the journal.</noscript>
 </div></section>
 <section id="install" class="inner pad">
 <div class="kicker">03 &nbsp; / &nbsp; Installation</div><div class="heading"><h2>Getting started</h2><p>Requires 64-bit Windows 10 or 11 and the Steam<br>edition of Tomb Raider I–III Remastered.</p></div>
-<div class="install"><div><a class="gold" href="https://www.nexusmods.com/tombraidertrilogyremastered/mods/1147?tab=files">Get the mod <b>↗</b></a>
-<p>These instructions describe the development build. Follow the instructions included with your download first.</p></div>
+<div class="install"><div><a class="gold" href="https://github.com/linerec/tr1-remastered-remastered/releases/latest/download/TRR.zip">Download TRR <b>↓</b></a>
+<p>This edition updates itself. Each time you start the game it looks for a new version, fetches only what has changed and starts again.</p>
+<p>Optional: <a class="more" href="https://github.com/linerec/tr1-remastered-remastered/releases/latest/download/TRR-LarasHome.zip">Lara’s Home and Kingsmere (612 MB)</a><br><a class="more" href="https://github.com/linerec/tr1-remastered-remastered/releases/latest/download/TRR-Films.zip">Twelve films (411 MB)</a></p>
+<p>Prefer to update by hand? The same mod is on <a class="more" href="https://www.nexusmods.com/tombraidertrilogyremastered/mods/1147?tab=files">Nexus Mods ↗</a></p></div>
 <div class="help">
 <details open><summary>First installation</summary><ol><li>Close the game. In Steam choose <strong>Manage → Browse local files</strong>, then open the <code>1</code> folder.</li><li>Rename the original <code>tomb1.dll</code> to <code>tomb1_orig.dll</code> once. Keep any existing backup.</li><li>Copy <code>tomb1.dll</code> and <code>trr.ini</code> from the download into that folder. Launch the game and choose <strong>TRR</strong>.</li></ol></details>
-<details><summary>Expanded Home and Kingsmere</summary><p>From the matching <code>LarasHome\1</code> package, copy <code>trr_home</code>, <code>trr_city</code>, <code>trr_films</code> and <code>trr_video</code> into the game’s <code>1</code> folder. First launch builds the level from your installed trilogy. Kingsmere requires OpenGL 4.5.</p></details>
-<details><summary>Updating an existing copy</summary><p>Close the game. Keep your own <code>trr.ini</code> and <code>tomb1_orig.dll</code>. Replace the mod DLL and any expansion folders together with files from the same version.</p></details>
+<details><summary>Expanded Home and Kingsmere</summary><p>From <code>LarasHome\1</code> in the Lara’s Home download, copy <code>trr_home</code>, <code>trr_city</code>, <code>trr_films</code> and <code>trr_video</code> into the game’s <code>1</code> folder. First launch builds the level from your installed trilogy. Kingsmere requires OpenGL 4.5. For the films, copy <code>trr_films</code> from <code>Films\1</code> as well.</p></details>
+<details><summary>Updating an existing copy</summary><p>From 4.0.0: close the game and replace TRR’s <code>tomb1.dll</code> with the one from this download, once. After that TRR updates itself. Keep your own <code>trr.ini</code> and <code>tomb1_orig.dll</code>; settings and saves are left alone. From older versions, follow README.txt.</p><p>To be asked first, open <kbd>F11</kbd> → Updates.</p></details>
+<details id="report"><summary>Reporting a problem or an idea</summary><p>Press <kbd>F2</kbd> in the game. It waits while you write about a problem, an improvement, an idea, a new story or a feature. You see everything, with a picture of the game, before you send it. You can also <a class="more" href="https://github.com/linerec/tr1-remastered-remastered/issues">write on GitHub ↗</a></p></details>
 <details><summary>In-game options</summary><p>Press <kbd>F11</kbd> for the TRR menu or <kbd>Home</kbd> to adjust individual features. Choose Classic on the title screen for the original experience.</p></details>
 </div></div>
 </section>

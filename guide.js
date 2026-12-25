@@ -124,7 +124,7 @@
     image.src='images/'+row[1]+'.webp';
     image.alt=alt;
     name.textContent=heading;
-    tag.textContent = row[3] ? (ko?'3.0.0에서 플레이 가능':'Playable in 3.0.0') : (ko?'개발판 미리 보기':'Development preview');
+    tag.textContent = row[3] ? (ko?'3.0.0에서 플레이 가능':'Playable in 3.0.0') : (ko?'4.0.0에서 새로 추가':'New in 4.0.0');
     facts.replaceChildren(...list.map(text=>element('li','',text)));
     link.href=row[2]==='release'?(ko?'history.ko.html':'history.html')+'#releases':'#'+row[2];
     link.textContent=row[2]==='release'?(ko?'기능별 변경 내역 →':'See the release notes →'):(ko?'장면 보기 ↓':'See the scene ↓');

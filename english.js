@@ -2,6 +2,8 @@
 // and the original public commit messages come directly from the archive.
 (() => {
   const versions = {
+    '4.1.0':['Always up to date, and listening','At every start TRR looks for a new version, fetches only what has changed and starts again. Press F2 in the game to send a problem or an idea on the spot.'],
+    '4.0.0':['Kingsmere, a harbour city of 1997','The road from the manor now crosses the ridge to Kingsmere, where nine thousand residents live their own days and remember what Lara does.'],
     '3.0.0':['Building Lara’s Home on your PC','The expanded Home is assembled from your installed trilogy at first launch. Open the garage, take a taxi fare and meet the drivers on the road.'],
     '2.11.0-beta':['A changing sky and sea','Time and weather change the view from the coast. Press F11 to open the TRR menu.'],
     '2.10.0-beta':['The call that starts it all','A phone call in Lara’s room leads to a meeting at the inn, with English voices and subtitles in English and Korean.'],
@@ -22,10 +24,10 @@
     '1.0.0':['Eighteen ways to play','The first release includes shoulder aiming, automatic grabs, a dash and a double jump. Press Home to choose your options.']
   };
   const entries = {
-    "어깨 너머로 조준하기":["Camera", "Closer over the shoulder", "The development build starts with Modern Camera on for fresh installs and the recommended preset. Draw a weapon and the camera shifts to Lara’s shoulder. Existing preferences stay in place."],
-    "비디오 두 개가 아직 돌아오지 않았다":["Special event", "Two tapes are overdue", "Victory Video has a recording of the night of 30 March 1997. Two customers never came back. We’re testing an optional outbreak, a police response and a race from the Infirmary to Radio Kingsmere."],
+    "어깨 너머로 조준하기":["Camera", "Closer over the shoulder", "TRR starts with Modern Camera on for fresh installs and the recommended preset. Draw a weapon and the camera shifts to Lara’s shoulder. Existing preferences stay in place."],
+    "비디오 두 개가 아직 돌아오지 않았다":["Special event", "Two tapes are overdue", "Victory Video has a recording of the night of 30 March 1997. Two customers never came back. Whoever wants it can turn that night into an outbreak, with a police response and a race from the Infirmary to Radio Kingsmere."],
 
-    '잎은 스치고, 줄기 앞에서는 멈추도록':['World','Through the leaves, around the trunk','Trees, fences, beach huts and dock fittings now stop a direct run while gates stay open. A driver caught between lanes yields before taking a different turn from the car alongside. In testing.'],
+    '잎은 스치고, 줄기 앞에서는 멈추도록':['World','Through the leaves, around the trunk','Trees, fences, beach huts and dock fittings now stop a direct run while gates stay open. A driver caught between lanes yields before taking a different turn from the car alongside.'],
     '책상 앞에서 멈추고, 모서리에서는 비켜 걷기':['Physics','Around the corner of a desk','The study desk, hall telephone table, boot bench and coats now have solid outlines. The hall table is visible in Classic view too.'],
     '책이 닫히고 전화벨이 울리는 사이':['Cinema','A book closes as the telephone rings','The covers and five groups of pages fold at different speeds. The shot follows Lara as she swings her feet off the sofa, gets up and takes the call.'],
     '현관과 서재의 문소리를 따로 듣다':['Sound','Two rooms, two different doors','We used field recordings for doors, car doors, the telephone bell and the receiver. We also checked how footsteps change across stone, timber and grass.'],
