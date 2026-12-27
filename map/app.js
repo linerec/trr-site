@@ -540,7 +540,7 @@ async function start() {
   // The first picture: tables, fronts, the ground nearest by, and everything else in its coarsest shape.
   const core = ask('core', {name: 'core.bin'}), low = ask('colours', {names: ['t/c128.webp'], size: 128, cols: 8, count: 0, cut: [], told: true});
   const far = ask('model', {name: 'far.bin', told: true}), lay = n => ask('model', {name: n, told: true}), near = first.map(lay);
-  fetch(new URL('places.json', import.meta.url)).then(r => r.json()).then(g => { guide = g; makeTags(); named(location.hash.slice(1)); });
+  fetch(new URL('places.json', import.meta.url)).then(r => r.json()).then(g => { guide = g; makeTags(); const s = move.still; move.still = true; named(location.hash.slice(1)); move.still = s; });      // whoever comes by a link is there at once
   const c = await core;
   mark('core');
   list.core = c.head;
