@@ -1,8 +1,8 @@
 // The page: loads the town from coarse to fine, keeps the clock, and ties the signs and dials to it.
-import {Town, TOP} from './town.js?41891079';
-import {Mover, wrap} from './move.js?41891079';
-import {Walk, EYE} from './walk.js?41891079';
-import {sky as skyAt} from './time.js?41891079';
+import {Town, TOP} from './town.js?2281001a';
+import {Mover, wrap} from './move.js?2281001a';
+import {Walk, EYE} from './walk.js?2281001a';
+import {sky as skyAt} from './time.js?2281001a';
 
 // Two languages, by the page's own; data-edition="site": the public page (tools: web/site.py), without rooms, news and notes for us.
 const site = document.body.dataset.edition === 'site', korean = document.documentElement.lang === 'ko', say = (ko, en) => korean ? ko : en;
@@ -19,7 +19,7 @@ const crew = [], calls = new Map();
 let calling = 0, got = 0, due = 3e6;
 function hire(n) {
   for (let i = 0; i < n; ++i) {
-    const w = new Worker(new URL('unpack.js?41891079', import.meta.url));
+    const w = new Worker(new URL('unpack.js?2281001a', import.meta.url));
     w.postMessage({base: new URL('.', import.meta.url).href});
     w.busy = 0;
     w.onmessage = ({data}) => {
@@ -389,7 +389,7 @@ function shown(mode) {
 }
 move.turned = m => { shown(m); touched(); };
 // The way to what lies outside the walls: nobody finds a house a mile behind the lens. Always on the picture, one press each.
-const WAYS = [['home', '라라의 집', "Lara's Home"], ['wall-works', '만리장성 공사장', 'Great Wall works'], ['museum', '교회 박물관', 'Church museum'], ['last-train', '23시 47분 열차', 'The 23:47'], ['', '킹스미어 시내', 'The town']];
+const WAYS = [['home', '라라의 집', "Lara's Home"], ['beach', '해변', 'The beach'], ['wall-works', '만리장성 공사장', 'Great Wall works'], ['museum', '교회 박물관', 'Church museum'], ['last-train', '23시 47분 열차', 'The 23:47'], ['', '킹스미어 시내', 'The town']];
 $('ways').append(...WAYS.map(([id, ko, en]) => {
   const b = document.createElement('button');
   b.className = 'plate'; b.textContent = say(ko, en);
@@ -554,7 +554,7 @@ async function start() {
   // The first picture: tables, fronts, the ground nearest by, and everything else in its coarsest shape.
   const core = ask('core', {name: 'core.bin'}), low = ask('colours', {names: ['t/c128.webp'], size: 128, cols: 8, count: 0, cut: [], told: true});
   const far = ask('model', {name: 'far.bin', told: true}), lay = n => ask('model', {name: n, told: true}), near = first.map(lay);
-  fetch(new URL('places.json?41891079', import.meta.url)).then(r => r.json()).then(g => { guide = g; makeTags(); const s = move.still; move.still = true; named(location.hash.slice(1)); move.still = s; });      // whoever comes by a link is there at once
+  fetch(new URL('places.json?2281001a', import.meta.url)).then(r => r.json()).then(g => { guide = g; makeTags(); const s = move.still; move.still = true; named(location.hash.slice(1)); move.still = s; });      // whoever comes by a link is there at once
   const c = await core;
   mark('core');
   list.core = c.head;
