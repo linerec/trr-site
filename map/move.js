@@ -1,7 +1,7 @@
 // Three ways to go about: over the map, in the air, on foot. One camera, turned by mouse, keys and fingers.
 // Yaw 0 looks north and grows clockwise; pitch is up positive. Lengths in city units (1024 a block, 434 a metre).
-import {EYE} from './walk.js';
-import {dot, norm} from './town.js';
+import {EYE} from './walk.js?eec26251';
+import {dot, norm} from './town.js?eec26251';
 
 const S = 1024, M = 434, RAD = Math.PI / 180, SIZE = 512 * S;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -11,7 +11,7 @@ export const wrap = a => (a % 360 + 540) % 360 - 180;
 export class Mover {
   constructor(el, stick) {
     this.el = el; this.stick = stick; this.mode = 'map'; this.walk = null;
-    this.t = {x: 236 * S, y: 0, z: 262 * S}; this.dist = 560 * M; this.yaw = -24; this.pitch = -34;    // over the map: what it turns round
+    this.t = {x: 236 * S, y: 10 * M, z: -418 * S}; this.dist = 205 * M; this.yaw = -22; this.pitch = -15;    // over the map: what it turns round
     this.p = {x: 0, y: 0, z: 0};                                        // in the air and on foot: the eye, the soles
     this.v = [0, 0, 0]; this.fling = null; this.trip = null; this.keys = new Set(); this.fingers = new Map(); this.moved = 0;
     this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;

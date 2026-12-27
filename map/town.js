@@ -1,7 +1,7 @@
 // The town on the card. What src/city_gl.cpp does with compute shaders is done here by lists: every frame the chunks in view name
 // their cells and things, each drops into the finer or the coarser mesh of its kind, and every kind is one instanced draw.
-import * as G from './shaders.js';
-import {yearCode} from './time.js';
+import * as G from './shaders.js?eec26251';
+import {yearCode} from './time.js?eec26251';
 
 const S = 1024, THINGS = 512, CELLS = 1024;
 const LEVELS = [                                    // what a machine is asked for, from little to much

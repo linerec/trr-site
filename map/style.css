@@ -24,6 +24,11 @@ canvas:active{cursor:grabbing}
 
 header{position:fixed;top:var(--t);left:var(--l);right:var(--r);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
 header>*{pointer-events:auto}
+#ways{display:flex;flex:1 1 0;min-width:0;gap:8px;overflow-x:auto;scrollbar-width:none;pointer-events:none;padding:0 0 6px}
+#ways::-webkit-scrollbar{display:none}
+#ways button{flex:none;min-height:52px;padding:0 16px;font:600 16px/1 inherit;font-family:inherit;color:inherit;white-space:nowrap;pointer-events:auto;cursor:pointer}
+.inside #ways,.walk #ways{visibility:hidden}
+@media(max-width:1180px){header{flex-wrap:wrap}#ways{order:9;flex:1 0 100%;margin:-2px calc(var(--r)*-1) 0 calc(var(--l)*-1);padding:0 var(--r) 6px var(--l)}#ways button{min-height:44px;padding:0 14px;font-size:15px}#hint{top:calc(var(--t) + 126px)!important}}
 #sign{display:grid;grid-template-columns:minmax(0,auto) auto;column-gap:12px;align-items:center;padding:9px 13px 9px 15px;text-align:left;min-height:52px;max-width:min(66vw,420px)}
 #where{font:700 21px/1.1 var(--en);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ward{font:600 14px/1.2 var(--en);color:var(--red);grid-row:2;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -109,6 +114,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 #labels span{position:absolute;left:0;top:0;white-space:nowrap;font:600 15px/1 var(--en);color:#fff;text-shadow:0 0 3px #10131a,0 1px 2px #10131a,0 0 8px rgba(16,19,26,.7);will-change:transform;padding-bottom:12px}
 #labels span::after{content:"";position:absolute;left:50%;bottom:0;width:2px;height:9px;background:#fff;box-shadow:0 0 3px #10131a;translate:-50%}
 #labels .quarter{font-size:19px;opacity:.96}
+#labels .town{font-size:22px;letter-spacing:.06em}
 #labels .quarter::after,#labels .street::after{display:none}
 #labels .street{font-weight:500;font-size:14px}
 #pins{position:fixed;inset:0;pointer-events:none;overflow:hidden}

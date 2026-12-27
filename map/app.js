@@ -1,8 +1,8 @@
 // The page: loads the town from coarse to fine, keeps the clock, and ties the signs and dials to it.
-import {Town, TOP} from './town.js';
-import {Mover, wrap} from './move.js';
-import {Walk, EYE} from './walk.js';
-import {sky as skyAt} from './time.js';
+import {Town, TOP} from './town.js?eec26251';
+import {Mover, wrap} from './move.js?eec26251';
+import {Walk, EYE} from './walk.js?eec26251';
+import {sky as skyAt} from './time.js?eec26251';
 
 // Two languages, by the page's own; data-edition="site": the public page (tools: web/site.py), without rooms, news and notes for us.
 const site = document.body.dataset.edition === 'site', korean = document.documentElement.lang === 'ko', say = (ko, en) => korean ? ko : en;
@@ -19,7 +19,7 @@ const crew = [], calls = new Map();
 let calling = 0, got = 0, due = 3e6;
 function hire(n) {
   for (let i = 0; i < n; ++i) {
-    const w = new Worker(new URL('unpack.js', import.meta.url));
+    const w = new Worker(new URL('unpack.js?eec26251', import.meta.url));
     w.postMessage({base: new URL('.', import.meta.url).href});
     w.busy = 0;
     w.onmessage = ({data}) => {
@@ -258,19 +258,20 @@ move.tap = (x, y) => {
 let tags = [];
 function makeTags() {
   const out = [];
-  for (const [kind, , name, , u, v, over, , , , since] of guide.places) out.push({name, kind, since, p: [u * S, (over + (kind === 'sight' || kind === 'country' ? 16 : 6)) * M, v * S], w: kind === 'quarter' ? 3 : 2});
+  for (const [kind, id, name, , u, v, over, , , , since] of guide.places) out.push({name, kind, since, home: id === 'home', p: [u * S, (over + (kind === 'sight' || kind === 'country' ? 16 : 6)) * M, v * S], w: kind === 'quarter' ? 3 : 2});
   for (const [name, since, , line] of guide.streets) for (const part of line.slice(0, 2)) if (part.length > 1) { const m = part[part.length >> 1]; out.push({name, kind: 'street', since, p: [m[0] * S, 500, m[1] * S], w: 1}); }
+  out.push({name: 'KINGSMERE', kind: 'town', p: [236 * S, 95 * M, 250 * S], w: 3});              // seen from the hills
   tags = out.map(t => { const e = document.createElement('span'); e.textContent = t.name; e.className = t.kind; e.hidden = true; $('labels').append(e); return {...t, e, on: false}; });
 }
 function drawTags() {
-  const now = yearAt(year), show = !inside() && move.mode !== 'walk', w = canvas.clientWidth, h = canvas.clientHeight, taken = [], far = move.over / M;
+  const now = yearAt(year), show = !inside() && move.mode !== 'walk', w = canvas.clientWidth, h = canvas.clientHeight, roof = Math.max(.09, ($('ways').getBoundingClientRect().bottom + 24) / h), taken = [], far = move.over / M;
   for (const t of tags) {
     let on = false, x, y;
     if (show && far > 25 && !(t.since > now)) {
       const q = move.project(t.p);
-      if (q && q[0] > 0 && q[0] < 1 && q[1] > .09 && q[1] < .9) {
+      if (q && q[0] > 0 && q[0] < 1 && q[1] > roof && q[1] < .9) {
         const m = q[2] / M;
-        const fits = t.kind === 'quarter' ? far > 230 && m < 1900 : t.kind === 'street' ? m < 330 && far < 330 : m < (far > 230 ? 640 : 520) && far < 700;
+        const fits = t.kind === 'town' ? m > 1050 : t.home ? m < 3200 : t.kind === 'country' ? m < 1100 && far < 900 : t.kind === 'quarter' ? far > 230 && m < 1900 : t.kind === 'street' ? m < 330 && far < 330 : m < (far > 230 ? 640 : 520) && far < 700;
         if (fits) {
           x = q[0] * w; y = q[1] * h;
           const half = t.name.length * (t.kind === 'quarter' ? 4.9 : 3.7) + 8, high = t.kind === 'quarter' ? 24 : 20;
@@ -387,6 +388,18 @@ function shown(mode) {
   for (const b of $('modes').querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === mode);
 }
 move.turned = m => { shown(m); touched(); };
+// The way to what lies outside the walls: nobody finds a house a mile behind the lens. Always on the picture, one press each.
+const WAYS = [['home', '라라의 집', "Lara's Home"], ['wall-works', '만리장성 공사장', 'Great Wall works'], ['museum', '교회 박물관', 'Church museum'], ['last-train', '23시 47분 열차', 'The 23:47'], ['', '킹스미어 시내', 'The town']];
+$('ways').append(...WAYS.map(([id, ko, en]) => {
+  const b = document.createElement('button');
+  b.className = 'plate'; b.textContent = say(ko, en);
+  b.onclick = () => {
+    if (id) { const p = guide?.places.find(q => q[1] === id); if (p) { sheet(null); visit(p); } return; }
+    sheet(null); backToTown(); hint('');
+    move.fly({x: 236 * S, y: 0, z: 262 * S, yaw: -24, pitch: -34, dist: 560 * M}); shown('map'); touched();
+  };
+  return b;
+}));
 const HINTS = touch ? {map: say('한 손가락으로 끌고, 두 손가락으로 키우고 돌립니다', 'Drag with one finger, zoom and turn with two'), fly: say('왼쪽 동그라미로 날고, 화면을 밀어 둘러봅니다', 'Fly with the circle on the left, slide to look around'), walk: say('왼쪽 동그라미로 걷고, 화면을 밀어 둘러봅니다', 'Walk with the circle on the left, slide to look around')}
   : {map: say('끌어서 옮기고, 휠로 키우고, 오른쪽 단추로 돌립니다', 'Drag to move, wheel to zoom, right button to turn'), fly: say('WASD로 날고 E·Q로 오르내립니다. 끌면 둘러봅니다', 'WASD to fly, E and Q for up and down. Drag to look around'), walk: say('WASD로 걷고 Shift로 뜁니다. 끌면 둘러봅니다', 'WASD to walk, Shift to run. Drag to look around')};
 async function choose(mode) {
@@ -510,6 +523,7 @@ async function start() {
   setHour(16.5); setYear(1000);
   const roomHash = location.hash.startsWith('#r-') && location.hash;
   const asks = roomHash || (location.hash.length > 8 && follow(location.hash));
+  if (!asks && innerHeight > innerWidth) Object.assign(move, {t: {x: 226 * S, y: 16 * M, z: -441 * S}, dist: Math.min(420, 190 / (innerWidth / innerHeight)) * M, yaw: -26, pitch: -15});    // a tall picture: the whole house, the town behind
   mine = location.hash.slice(1);
   if (asks) body.classList.add('deep');
   hire(lean ? 2 : 4);
@@ -540,7 +554,7 @@ async function start() {
   // The first picture: tables, fronts, the ground nearest by, and everything else in its coarsest shape.
   const core = ask('core', {name: 'core.bin'}), low = ask('colours', {names: ['t/c128.webp'], size: 128, cols: 8, count: 0, cut: [], told: true});
   const far = ask('model', {name: 'far.bin', told: true}), lay = n => ask('model', {name: n, told: true}), near = first.map(lay);
-  fetch(new URL('places.json', import.meta.url)).then(r => r.json()).then(g => { guide = g; makeTags(); const s = move.still; move.still = true; named(location.hash.slice(1)); move.still = s; });      // whoever comes by a link is there at once
+  fetch(new URL('places.json?eec26251', import.meta.url)).then(r => r.json()).then(g => { guide = g; makeTags(); const s = move.still; move.still = true; named(location.hash.slice(1)); move.still = s; });      // whoever comes by a link is there at once
   const c = await core;
   mark('core');
   list.core = c.head;
