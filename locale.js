@@ -6,7 +6,7 @@
   const u = new URL(location.href);
   const value = u.searchParams.get('lang');
   const name = u.pathname.split('/').pop().replace(/(\.ko)?\.html$/, '') || 'index';
-  if(!['index','history','features'].includes(name)) return;
+  if(!['index','history','features','kingsmere'].includes(name)) return;
   const page = lang => name + (lang === 'ko' ? '.ko' : '') + '.html';
   let wanted = current;
   try {

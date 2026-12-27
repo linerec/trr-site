@@ -69,3 +69,8 @@ html:lang(en) .changes li>p{color:var(--ink);line-height:1.65;font:normal 16px/1
   html:lang(en) .markers a::after{content:attr(data-caption);font-size:12px}
   html:lang(ko) #guide h2{font-size:clamp(26px,6.6vw,33px)}
 }
+.mapcard{display:block;position:relative;overflow:hidden}
+.mapcard img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.mapcard .gold{position:absolute;left:28px;bottom:28px}
+.mapcard:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+@media(max-width:760px){.mapcard img{aspect-ratio:4/3}.mapcard .gold{left:16px;bottom:16px}}
