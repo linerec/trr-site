@@ -103,12 +103,15 @@ vec3 heavens(vec3 d) {
     vec3 night = mix(vec3(.030,.040,.070),vec3(.006,.010,.024),pow(up,.5));
     return mix(day,night,NIGHT);
 }
+float beyond(vec2 p) { vec2 d = max(-p,p-512.*S); return clamp(max(d.x,d.y)/(6.*S)+.5,0.,1.); }          // 1 out in the country
 float openness(vec3 p) {
+    float out_ = beyond(p.xz);
+    if (out_ >= 1.) return 1.;
     const float L[8] = float[8](0.,512.,1536.,3072.,6144.,10240.,16384.,26624.);
     float y = max(p.y,0.), k = 0.;
     for (int i=1;i<8;++i) if (y >= L[i-1]) k = float(i-1)+clamp((y-L[i-1])/(L[i]-L[i-1]),0.,1.);
     float s = texture(tSky,vec3(p.xz/(512.*S),(k+.5)/8.)).r;
-    return PAST > 0. ? mix(s,1.,.5) : s;
+    return mix(PAST > 0. ? mix(s,1.,.5) : s,1.,out_);
 }
 float sunlight(vec3 rel, vec3 n) {
     for (int i=0;i<3;++i) {
@@ -133,7 +136,7 @@ float sunlight(vec3 rel, vec3 n) {
 }
 vec3 lamps_at(vec3 p, vec3 n, vec3 v, float rough, float far, out vec3 shine) {
     shine = vec3(0.);
-    if (LAMPS <= 0.) return vec3(0.);
+    if (LAMPS <= 0. || beyond(p.xz) >= .5) return vec3(0.);
     vec4 g = texture(tGlow,(p.xz+n.xz*500.)/(512.*S));
     float h = p.y-g.a*16384.;
     vec3 sum = min(g.rgb*g.rgb*3.*(h > 0. ? mix(1.,.62,step(n.y,.6))/(1.+h*h/4.4e6) : 1.),vec3(.34));
@@ -297,7 +300,7 @@ void water(vec3 rel, vec3 p, inout Surf s) {
     float gust = noise(p.xz*vec2(.000021,.00005)+t*.05+20.);        // wind draws paler lanes on it
     vec3 deep = mix(vec3(.016,.060,.076),vec3(.026,.082,.096),wide*.5+gust*.5)*(1.-.93*NIGHT)*(1.-.35*AMBER);
     s.emit = mix(deep,m,f)+vec3(1.,.86,.62)*pow(max(dot(r,SUN),0.),420.)*DAY*5.;
-    vec4 g = texture(tGlow,(p.xz+r.xz*2600.)/(512.*S));             // lamps lie long on it
+    vec4 g = texture(tGlow,(p.xz+r.xz*2600.)/(512.*S))*(1.-step(.5,beyond(p.xz)));             // lamps lie long on it
     s.emit += g.rgb*g.rgb*LAMPS*(.16+.9*f)*3.;
     s.c = vec3(0.); s.rough = .08; s.metal = 0.; s.ao = 1.; s.mirror = f;
 }

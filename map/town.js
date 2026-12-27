@@ -206,8 +206,8 @@ export class Town {
     this.t.low = this.plain2d(gl.R32F, mk, mk, gl.RED, gl.FLOAT, Float32Array.from(a.gh));
     this.meadow = [0, 0, head.size / (mk - 1) * S, mk];
     [this.meadowVao, this.meadowN] = this.sheetOf(mk, () => true);
-    const lo = reach / step, hi = lo + head.size / step;
-    [this.landVao, this.landN] = this.sheetOf(k, (i, j) => !(i >= lo && i < hi && j >= lo && j < hi));
+    const lo = reach / step, hi = lo + head.size / step, home = (head.home || [0, 0, 0, 0]).slice(0, 4).map(v => (v + reach) / step);
+    [this.landVao, this.landN] = this.sheetOf(k, (i, j) => !(i >= lo && i < hi && j >= lo && j < hi) && !(i >= home[0] && i < home[2] && j >= home[1] && j < home[3]));
     // Chunks: middle, radius, lowest, highest, how far its things stick out.
     this.nc = a.cc.length / 7;
     this.keys = head.keys;
@@ -490,14 +490,15 @@ export class Town {
     return out.sort((a, b) => a[0] - b[0]).map(e => e[1]);       // near ground first: what it hides costs nothing
   }
   drawGround(e, list) {
-    const gl = this.gl, k = this.head.chunk * S, side = this.head.size / this.head.chunk;
+    const gl = this.gl, k = this.head.chunk * S, side = this.head.size / this.head.chunk, home = this.head.home, own = side * side;
     let vao = null, tris = 0;
     gl.uniform4f(e.u.uMesh, 2, 0, 2, this.head.mats.indexOf('asphalt'));
     for (const i of list) {
       const t = this.tiles.get(i);
       if (!t) continue;
       if (vao !== t.vao) gl.bindVertexArray(vao = t.vao);
-      gl.uniform4f(e.u.uSpan, ((i / side | 0) + .5) * k, this.head.middle, (i % side + .5) * k, this.keys[6]);
+      if (i < own) gl.uniform4f(e.u.uSpan, ((i / side | 0) + .5) * k, this.head.middle, (i % side + .5) * k, this.keys[6]);
+      else gl.uniform4f(e.u.uSpan, home[0] * S + (((i - own) / home[5] | 0) + .5) * k, this.head.middle, home[1] * S + ((i - own) % home[5] + .5) * k, this.keys[6]);
       gl.drawElements(gl.TRIANGLES, t.count, gl.UNSIGNED_INT, t.first);
       tris += t.count / 3;
     }
@@ -523,17 +524,18 @@ export class Town {
     const range = [40000, 90000, 520000], rad = [13 * S, 56 * S, 392 * S];
     for (let i = 0; i < 3; ++i) F.set([...axes[i], 1 / range[i]], 24 + 4 * i);
     const on = sky.light > .01 && this.tiles.size > 0;
-    const high = view.over > 60 * 434;
+    const high = view.over > 60 * 434, far = [256 * S, 0, 256 * S];
+    if (this.head.home && view.focus[2] < -40 * S) { far[0] = Math.round(view.focus[0] / (128 * S)) * 128 * S; far[2] = Math.round(view.focus[2] / (128 * S)) * 128 * S; }   // out in the country the wide map goes along
     for (let i = 2; i >= 0; --i) {
       const use = on && i >= 3 - L.casc && !(i === 0 && view.over > 25 * 434) && !(i === 1 && high && view.over > 160 * 434);
       if (!use) { F.set([0, 0, 0, 0], 36 + 4 * i); continue; }
-      let want = i === 2 ? [256 * S, 0, 256 * S] : [view.focus[0], view.focus[1], view.focus[2]];
+      let want = i === 2 ? far : [view.focus[0], view.focus[1], view.focus[2]];
       const t = 2 * rad[i] / this.shadowSize, snap = x2 => Math.floor(x2 / t) * t;
       const p = axes.map(q => dot(q, want)), c = axes[0].map((_, k) => snap(p[0]) * x[k] + snap(p[1]) * y[k] + p[2] * z[k]);
       const old = this.cascAt[i], slack = [.16, .16, 1][i] * rad[i];
-      const stale = !old || old.sun !== z || old.year !== (this.year | 0) || i < 2 && Math.hypot(old.c[0] - c[0], old.c[1] - c[1], old.c[2] - c[2]) > slack;
+      const stale = !old || old.sun !== z || old.year !== (this.year | 0) || i === 2 && old.far !== far.join() || i < 2 && Math.hypot(old.c[0] - c[0], old.c[1] - c[1], old.c[2] - c[2]) > slack;
       const at = stale ? {c, sun: z, year: this.year | 0, axes} : old;
-      if (stale) { this.cascAt[i] = at; this.fill(i, at, rad[i], range[i], view, L); }
+      if (stale) { at.far = far.join(); this.cascAt[i] = at; this.fill(i, at, rad[i], range[i], view, L); }
       F.set([at.c[0] - cam[0], at.c[1] - cam[1], at.c[2] - cam[2], rad[i]], 36 + 4 * i);
     }
   }

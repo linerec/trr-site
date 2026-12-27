@@ -97,7 +97,9 @@ function address() {
   const e = move.mode === 'map' ? [move.t.x, move.t.y, move.t.z] : [move.p.x, move.p.y, move.p.z], y = yearAt(year);
   return [move.mode[0], pack((e[0] / S + 300) * 20), pack((e[2] / S + 300) * 20), pack((e[1] + 4000) / 8), pack(wrap(move.yaw) + 180), pack(move.pitch + 90), pack(move.mode === 'map' ? move.dist / M : 0), pack(hour * 60), ...(year < 1000 ? [y] : [])].join('-');
 }
+const named = h => { const p = guide.places.find(p => p[1] === h); if (p) { visit(p); touched(); } return !!p; };           // #home and the like: a place by its name
 function follow(h) {
+  if (/^[a-z-]{3,}$/.test(h) && named(h)) return true;
   const q = h.replace(/^#/, '').split('-');
   if (q[0] === 'r' && q.length === 12 && /^[fw]$/.test(q[2]) && /^[a-z0-9_]+$/i.test(q[1]) && q.slice(3).every(v => /^[0-9a-z]{1,5}$/.test(v))) {
     loader().then(s => s.follow(q));
@@ -256,7 +258,7 @@ move.tap = (x, y) => {
 let tags = [];
 function makeTags() {
   const out = [];
-  for (const [kind, , name, , u, v, over, , , , since] of guide.places) out.push({name, kind, since, p: [u * S, (over + (kind === 'sight' ? 16 : 6)) * M, v * S], w: kind === 'quarter' ? 3 : 2});
+  for (const [kind, , name, , u, v, over, , , , since] of guide.places) out.push({name, kind, since, p: [u * S, (over + (kind === 'sight' || kind === 'country' ? 16 : 6)) * M, v * S], w: kind === 'quarter' ? 3 : 2});
   for (const [name, since, , line] of guide.streets) for (const part of line.slice(0, 2)) if (part.length > 1) { const m = part[part.length >> 1]; out.push({name, kind: 'street', since, p: [m[0] * S, 500, m[1] * S], w: 1}); }
   tags = out.map(t => { const e = document.createElement('span'); e.textContent = t.name; e.className = t.kind; e.hidden = true; $('labels').append(e); return {...t, e, on: false}; });
 }
@@ -309,7 +311,7 @@ $('sign').onclick = async () => {
 $('newsbtn').onclick = () => { const open = $('news').hidden; sheet(open ? 'news' : null); if (open) { saved('news', news[0]?.date + news.length); $('newsnum').hidden = true; facts(); } };
 $('news').querySelector('.close').onclick = () => sheet(null);
 addEventListener('keydown', e => { if (e.key === 'Escape') { sheet(null); placePin(false); } if (e.key === 'h' && !/INPUT|TEXTAREA/.test(e.target.tagName)) body.classList.toggle('bare'); });
-const GROUPS = [['sight', say('가 볼 곳', 'Sights')], ['bridge', say('다리', 'Bridges')], ['quarter', say('동네', 'Quarters')]];
+const GROUPS = [['country', say('라라의 집과 교외', "Lara's Home and the country")], ['tale', say('소문', 'A rumour')], ['sight', say('가 볼 곳', 'Sights')], ['bridge', say('다리', 'Bridges')], ['quarter', say('동네', 'Quarters')]];
 function search(q) {
   q = q.trim().toLowerCase();
   const fits = (...t) => !q || t.some(s => s.toLowerCase().includes(q)), out = [];
@@ -328,8 +330,10 @@ function search(q) {
 }
 $('q').oninput = e => search(e.target.value);
 $('q').onkeydown = e => { if (e.key === 'Enter') $('found').querySelector('button')?.click(); };
-function visit([, , , , u, v, over, yaw, pitch, dist]) {
+function visit([kind, , , , u, v, over, yaw, pitch, dist]) {
   backToTown();
+  hint('');
+  if (kind === 'tale') hint(say('노선도에 그려진 역은 여섯 곳입니다. 그런데 밤이 되면 거리 사람들이 23시 47분 열차 이야기를 꺼냅니다. 어느 노선도에도 없는 역 이야기도요.', 'The plan on the wall shows six stations. After dark, people in the street bring up the 23:47, and a stop that is on no plan.'), 14000);
   const tall = canvas.clientHeight > canvas.clientWidth ? 1.35 : 1;
   move.fly({x: u * S, y: over * M, z: v * S, yaw, pitch: -pitch, dist: dist * tall * M}); shown('map'); touched();
 }
@@ -536,7 +540,7 @@ async function start() {
   // The first picture: tables, fronts, the ground nearest by, and everything else in its coarsest shape.
   const core = ask('core', {name: 'core.bin'}), low = ask('colours', {names: ['t/c128.webp'], size: 128, cols: 8, count: 0, cut: [], told: true});
   const far = ask('model', {name: 'far.bin', told: true}), lay = n => ask('model', {name: n, told: true}), near = first.map(lay);
-  fetch(new URL('places.json', import.meta.url)).then(r => r.json()).then(g => { guide = g; makeTags(); });
+  fetch(new URL('places.json', import.meta.url)).then(r => r.json()).then(g => { guide = g; makeTags(); named(location.hash.slice(1)); });
   const c = await core;
   mark('core');
   list.core = c.head;
@@ -556,6 +560,7 @@ async function start() {
   }
   ask('plain', {name: 'sky.bin'}).then(a => town.sky(a));
   await rest;
+  if (list.files['e/land.bin']) town.ground(await ask('model', {name: 'e/land.bin'}));
   mark('all ground');
   // From here on it only gets finer.
   walking = ask('plain', {name: 'walk.bin'}).then(w => {

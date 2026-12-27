@@ -250,6 +250,11 @@ void main() {
             s.c *= (1.+sharp*(.19*(1.-smoothstep(.19,.27,d))-.34*smoothstep(.19,.25,d)*(1.-smoothstep(.29,.42,d))))*(1.-.62*(1.-smoothstep(.006,.022,min(e.x,e.y))));
             s.rough = .85;
         }
+        if (v_kind == 0u && m == 35u && CAM.z+rel.z < 0.) {         // the country by the house: no two meadows of one green, and at its rim the fields beyond
+            vec2 q = (CAM.xz+rel.xz)/S, e = min(q-vec2(64.,-576.),vec2(1e4,1e4));
+            s.c *= mix(vec3(.86,.94,.84),vec3(1.34,1.20,1.02),noise(q*.045+11.)*.6+noise(q*.21)*.4);
+            s.c = mix(country(CAM.xz+rel.xz,rel,0.),s.c,smoothstep(2.,58.,min(e.x,e.y)+22.*(noise(q*.05)-.5)));
+        }
         if (v_kind == 0u && v_room.y > .5) s.c = s.c*vec3(1.7,1.35,1.)+vec3(.075,.055,.032)*(.7+.6*noise(v_tex.xz*.004));    // trodden earth
         if ((flags & 8u) != 0u) { water(rel,CAM+rel,s); oColour = finish(s.emit,rel,0.); return; }
 #endif

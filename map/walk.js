@@ -7,7 +7,10 @@ export class Walk {
   constructor({a}, core) {
     this.h = a.h; this.s = a.s; this.pl = a.pl; this.size = 512;
     this.side = this.size * S / CELL;
-    const cells = this.side * this.side;
+    // South of the town the country round the house: a height every block, squares numbered on after the town's.
+    this.home = core.head.home && a.eh ? core.head.home : null; this.eh = a.eh;
+    this.south = this.home ? -this.home[1] * S / CELL : 0;
+    const cells = this.side * (this.side + this.south);
     // Walls as lines: x0 z0 x1 z1 half low high.
     const seg = [], since = [];
     let at = 0;
@@ -21,12 +24,17 @@ export class Walk {
       at += n;
     }
     this.rings = a.ring; this.ringN = a.pr; this.ringH = a.ph;
+    if (this.home) for (let i = 0, at = 0; i < a.en.length; at += a.en[i++]) for (let k = 0, n = a.en[i]; k < n; ++k) {
+      const p = at + k, q = at + (k + 1) % n;
+      seg.push(a.er[2 * p], a.er[2 * p + 1], a.er[2 * q], a.er[2 * q + 1], 0, a.et[2 * i], a.et[2 * i + 1]);
+      since.push(0);
+    }
     for (let i = 0; i < a.wa.length; ++i) seg.push(a.wa[i]);
     this.seg = Float32Array.from(seg); this.since = since; this.now = 255;
     this.segCell = Array.from({length: cells}, () => null);
     const put = (list, k, x0, z0, x1, z1) => {
-      const c = v => Math.max(0, Math.min(this.side - 1, Math.floor(v / CELL)));
-      for (let i = c(x0); i <= c(x1); ++i) for (let j = c(z0); j <= c(z1); ++j) (list[i * this.side + j] ||= []).push(k);
+      const c = v => Math.max(0, Math.min(this.side - 1, Math.floor(v / CELL))), d = v => Math.max(0, Math.min(this.side + this.south - 1, Math.floor(v / CELL) + this.south));
+      for (let i = c(x0); i <= c(x1); ++i) for (let j = d(z0); j <= d(z1); ++j) (list[i * (this.side + this.south) + j] ||= []).push(k);
     };
     for (let i = 0; i < this.seg.length / 7; ++i) {
       const [x0, z0, x1, z1, half] = this.seg.subarray(7 * i, 7 * i + 5), m = half + BODY + 20;
@@ -47,17 +55,23 @@ export class Walk {
       put(this.plCell, i, Math.min(ax, bx) - half, Math.min(az, bz) - half, Math.max(ax, bx) + half, Math.max(az, bz) + half);
     }
   }
+  out(x, z) { const h = this.home; return h && z < 0 && x >= h[0] * S && x <= h[2] * S && z >= h[1] * S; }
   height(x, z) {
+    if (this.out(x, z)) {
+      const h = this.home, n = h[2] - h[0] + 1, u = Math.min(x / S - h[0], n - 1.001), v = Math.min(z / S - h[1], h[3] - h[1] - .001), i = u | 0, j = v | 0, f = u - i, g = v - j, e = this.eh;
+      return (e[j * n + i] * (1 - f) + e[j * n + i + 1] * f) * (1 - g) + (e[(j + 1) * n + i] * (1 - f) + e[(j + 1) * n + i + 1] * f) * g;
+    }
     const n = 1025, u = Math.min(Math.max(x / 512, 0), 1023.999), v = Math.min(Math.max(z / 512, 0), 1023.999), i = u | 0, j = v | 0, f = u - i, g = v - j, h = this.h;
     return (h[j * n + i] * (1 - f) + h[j * n + i + 1] * f) * (1 - g) + (h[(j + 1) * n + i] * (1 - f) + h[(j + 1) * n + i + 1] * f) * g;
   }
   lies(x, z) {
+    if (this.out(x, z)) return this.height(x, z) < WATER + 60 ? 6 : 1;
     const i = Math.floor(x / 256), j = Math.floor(z / 256);
     return i < 0 || j < 0 || i > 2047 || j > 2047 ? -1 : this.s[i * 2048 + j];
   }
   cell(x, z) {
-    const i = Math.floor(x / CELL), j = Math.floor(z / CELL);
-    return i < 0 || j < 0 || i >= this.side || j >= this.side ? -1 : i * this.side + j;
+    const i = Math.floor(x / CELL), j = Math.floor(z / CELL) + this.south, n = this.side + this.south;
+    return i < 0 || j < 0 || i >= this.side || j >= n ? -1 : i * n + j;
   }
   // What one stands on at a point, coming from height y; null where there is only water.
   ground(x, z, y) {
@@ -190,6 +204,7 @@ export class Walk {
   ray(o, d, far = 900 * S) {
     const roof = this.roofs();
     const top = (x, z) => {
+      if (this.out(x, z)) return Math.max(WATER, this.height(x, z));
       if (x < 0 || z < 0 || x >= 512 * S || z >= 512 * S) return WATER;
       const s = this.lies(x, z);
       return Math.max((s & 7) === 6 ? WATER : this.height(x, z), roof[(x / 512 | 0) * 1024 + (z / 512 | 0)]);

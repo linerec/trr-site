@@ -146,7 +146,7 @@ export class Mover {
   sky() { const v = this.last; return .5 - Math.tan((-this.pitch - 6) * RAD) * v.t / 2; }      // as high as a finger can still hold the ground
   tilt(d) { this.pitch = clamp(this.pitch - d, -89, -9); }
   pan(dx, dz) {
-    this.t.x = clamp(this.t.x + dx, -120 * S, SIZE + 120 * S); this.t.z = clamp(this.t.z + dz, -120 * S, SIZE + 120 * S);
+    this.t.x = clamp(this.t.x + dx, -120 * S, SIZE + 120 * S); this.t.z = clamp(this.t.z + dz, -610 * S, SIZE + 120 * S);
   }
   zoom(k, x = .5, y = .5) {
     const g = this.onPlane(x, y), d = clamp(this.dist * k, 34 * M, 1900 * M), r = d / this.dist;
@@ -185,7 +185,7 @@ export class Mover {
       const want = [(f[0] * a + fz * b) * v, (f[1] * a) * v + (up + s.up) * v * .7, (f[2] * a - fx * b) * v], q = 1 - Math.exp(-dt * 5);
       for (let i = 0; i < 3; ++i) this.v[i] += (want[i] - this.v[i]) * q;
       const p = this.p;
-      p.x = clamp(p.x + this.v[0] * dt, -260 * S, SIZE + 260 * S); p.y += this.v[1] * dt; p.z = clamp(p.z + this.v[2] * dt, -260 * S, SIZE + 260 * S);
+      p.x = clamp(p.x + this.v[0] * dt, -260 * S, SIZE + 260 * S); p.y += this.v[1] * dt; p.z = clamp(p.z + this.v[2] * dt, -700 * S, SIZE + 260 * S);
       if (!this.room) p.y = clamp(p.y, this.land(p.x, p.z) + 1.4 * M, 1500 * M);
       return !!busy || Math.hypot(...this.v) > 60;
     }
