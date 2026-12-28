@@ -1,8 +1,8 @@
 // The page: loads the town from coarse to fine, keeps the clock, and ties the signs and dials to it.
-import {Town, TOP} from './town.js?2281001a';
-import {Mover, wrap} from './move.js?2281001a';
-import {Walk, EYE} from './walk.js?2281001a';
-import {sky as skyAt} from './time.js?2281001a';
+import {Town, TOP} from './town.js?71fda620';
+import {Mover, wrap} from './move.js?71fda620';
+import {Walk, EYE} from './walk.js?71fda620';
+import {sky as skyAt} from './time.js?71fda620';
 
 // Two languages, by the page's own; data-edition="site": the public page (tools: web/site.py), without rooms, news and notes for us.
 const site = document.body.dataset.edition === 'site', korean = document.documentElement.lang === 'ko', say = (ko, en) => korean ? ko : en;
@@ -19,7 +19,7 @@ const crew = [], calls = new Map();
 let calling = 0, got = 0, due = 3e6;
 function hire(n) {
   for (let i = 0; i < n; ++i) {
-    const w = new Worker(new URL('unpack.js?2281001a', import.meta.url));
+    const w = new Worker(new URL('unpack.js?71fda620', import.meta.url));
     w.postMessage({base: new URL('.', import.meta.url).href});
     w.busy = 0;
     w.onmessage = ({data}) => {
@@ -554,7 +554,7 @@ async function start() {
   // The first picture: tables, fronts, the ground nearest by, and everything else in its coarsest shape.
   const core = ask('core', {name: 'core.bin'}), low = ask('colours', {names: ['t/c128.webp'], size: 128, cols: 8, count: 0, cut: [], told: true});
   const far = ask('model', {name: 'far.bin', told: true}), lay = n => ask('model', {name: n, told: true}), near = first.map(lay);
-  fetch(new URL('places.json?2281001a', import.meta.url)).then(r => r.json()).then(g => { guide = g; makeTags(); const s = move.still; move.still = true; named(location.hash.slice(1)); move.still = s; });      // whoever comes by a link is there at once
+  fetch(new URL('places.json?71fda620', import.meta.url)).then(r => r.json()).then(g => { guide = g; makeTags(); const s = move.still; move.still = true; named(location.hash.slice(1)); move.still = s; });      // whoever comes by a link is there at once
   const c = await core;
   mark('core');
   list.core = c.head;
