@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="locale.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#132a23">
+<title>A city in Room 253 — TRR</title>
+<meta name="description" content="How the squares we counted before a jump in Tomb Raider I became the streets of Kingsmere.">
+<link rel="canonical" href="https://linerec.github.io/trr-site/room-253.html">
+<link rel="alternate" hreflang="en" href="https://linerec.github.io/trr-site/room-253.html">
+<link rel="alternate" hreflang="ko" href="https://linerec.github.io/trr-site/room-253.ko.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A city in Room 253 — TRR">
+<meta property="og:description" content="How the squares we counted before a jump in Tomb Raider I became the streets of Kingsmere.">
+<meta property="og:url" content="https://linerec.github.io/trr-site/room-253.html">
+<meta property="og:image" content="https://linerec.github.io/trr-site/guide/roof-routes.webp">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="edition.css">
+<link rel="stylesheet" href="room-253.css">
+<script defer src="menu.js"></script>
+</head>
+<body id="top" class="essay">
+<a href="#content" class="skip">Skip to content</a>
+<header><div class="inner bar">
+<a href="index.html" class="brand" aria-label="TRR home">TRR<span>REMASTERED<br>REMASTERED</span></a>
+<nav id="menu" aria-label="Main navigation"><a href="index.html#world">Lara’s Home</a><a href="kingsmere.html">3D map</a><a href="guide.html">Things to do</a><a href="features.html" lang="en">Features</a><a aria-current="location" href="history.html">Journal</a><a href="index.html#install">Installation</a></nav>
+<a class="nexus" href="https://www.nexusmods.com/tombraidertrilogyremastered/mods/1147">Nexus Mods <span>↗</span></a>
+<a class="language" lang="ko" href="room-253.ko.html?lang=ko">한국어</a>
+<button class="hamb" aria-expanded="false" aria-controls="menu">Menu</button>
+</div></header>
+<main id="content">
+<article>
+<div class="vista">
+<img src="guide/roof-routes.webp" width="1280" height="720" alt="Lara looks across the rooftops of Kingsmere from the top of a ladder" fetchpriority="high">
+<div class="inner">
+<div class="kicker"><a href="history.html">Making TRR</a> / <time datetime="2026-12-29">29 Dec 2026</time></div>
+<h1>A city in<br>Room 253<span>.</span></h1>
+<p>How we built a harbour town in Tomb&nbsp;Raider&nbsp;I</p>
+</div>
+</div>
+<div class="prose">
+<p>Ask Tomb Raider I where Lara is as she stands on the quay beneath an ocean liner. Ask again in the middle of the Saturday market, or at that junction she’s passed three times trying to find her way out of town. The answer is the same.</p>
+<p><strong>Room 253.</strong></p>
+<p>It sounds like a hotel reservation. It’s the number we gave the streets of Kingsmere in the level file for Lara’s Home. To explain how a port town ended up in a spare room, I need to take you back thirty years, to the edge of a ledge.</p>
+<h2 id="part-1"><span>01</span>One hop back</h2>
+<p>Walk right up to the edge. Hop back once. Run forward, press Jump and hold down Ctrl as the far ledge comes within reach. When Lara catches it, you can finally relax your grip on the keyboard. Except for Ctrl, of course.</p>
+<p>Open up a level from the original Tomb Raider, released in 1996, and you’ll find the very squares you used to count before taking a jump. The game divides the world into rooms. Each room has a grid of squares called sectors, each measuring 1,024 game units on a side.</p>
+<p>Pick one square. How high is the floor here? Is there room to stand up? Is there another room underneath? What happens if Lara steps on it? The game looks up the answers in much the same place a player looks to judge a jump.</p>
+<p>A whole level had to fit on a PC of the mid-nineties. By today’s standards there’s remarkably little data to get your head round. Yet stack two rooms and Lara can dive through the surface of a pool. Give a room an alternate state and a dry reservoir can fill with water. I still marvel at the variety of places Core Design got out of those few rules.</p>
+<p>The file formats evolved over five games, from <em>Tomb Raider</em> to <em>Chronicles</em>. People have been comparing them for decades. The first version of <a href="https://github.com/opentomb/TRosettaStone3">TRosettaStone</a> dates back to 1999. Today you can look up the <a href="https://opentomb.github.io/TRosettaStone3/trosettastone.html">layout of a room</a> and read how a separate open-source project, <a href="https://github.com/LostArtefacts/TRX">TRX</a>, makes the first three games run. That combination of small levels and a very long paper trail is a lovely place to start tinkering.</p>
+<h2 id="part-2"><span>02</span>The door opened. The wall stayed put.</h2>
+<p>The game I work on is the first one in the Steam edition of Tomb Raider I–III Remastered. A small piece of our mod, Tomb Raider Remastered Remastered (TRR), loads the game’s own library. This gives us a place to run our code just before and after the game handles Lara’s movement. The first public build had eighteen options, including over-the-shoulder aiming, automatic ledge grabs and a double jump.</p>
+<p>Those old rooms and squares came in handy for <a href="history.html#releases&amp;version=2.3.0-beta">the exploration map in 2.3.0 beta</a>. It fills in as Lara explores. At first I thought it would be enough to read the rooms when the level loaded, then read them again whenever an entire room changed state.</p>
+<p>It took one door to prove me wrong. Close it and the game turns the square in the doorway into a wall. Open it and the original floor goes back. Lara could walk straight through while the map was still faithfully drawing the wall it had seen at the start.</p>
+<figure class="door-plan">
+<div class="floorplan">
+<input type="checkbox" id="open-door" aria-describedby="door-caption">
+<label for="open-door">Open the door</label>
+<span class="result shut">Blocked</span><span class="result clearway">Passage clear</span>
+<svg viewBox="0 0 540 180" aria-hidden="true" focusable="false" fill="none">
+<defs>
+<pattern id="squares" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M0 36V0H36" stroke="#92ab98" stroke-width="1.4" opacity=".56"/></pattern>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" stroke="#b4bfa7" opacity=".52"/></pattern>
+</defs>
+<path fill="#26473b" d="M0 0H540V180H0Z"/><path fill="url(#squares)" d="M0 0H540V180H0Z"/>
+<path fill="url(#hatch)" d="M252 0H288V72H252ZM252 108H288V180H252Z"/>
+<path d="M252 0V72H288V0M252 180V108H288V180" stroke="#dbe0c7" stroke-width="2"/>
+<path stroke="#dbe0c7" stroke-width="3" d="M0 0H540V180H0Z"/>
+<g stroke="#f0ca84" stroke-width="3"><circle cx="90" cy="90" r="7" fill="#f0ca84"/><path d="M104 90H234" stroke-dasharray="5 6"/></g>
+<g class="shut"><rect x="252" y="72" width="36" height="36" fill="#e3a380"/><path d="M262 82l16 16m0-16l-16 16" stroke="#4f2c22" stroke-width="3"/></g>
+<g class="clearway" stroke="#f0ca84" stroke-width="3"><path fill="#ebc687" fill-opacity=".16" stroke="none" d="M252 72H288V108H252Z"/><path d="M234 90H450" stroke-dasharray="5 6"/><path d="M438 79L451 90L438 101"/></g>
+<g fill="#f6f1e6" font-size="17" text-anchor="middle"><text x="126" y="150">Room A</text><text x="414" y="150">Room B</text></g>
+</svg>
+</div>
+<figcaption id="door-caption">A simplified plan. Opening the door restores the floor in the middle square and connects the two rooms.</figcaption>
+</figure>
+
+<p>Pushing a block changes the height of the floor too. The map now checks the rooms at intervals to see what has changed. In trying to draw a map, we’d learnt how to read the paths Lara could take.</p>
+<p>What would happen if we wrote a new path into the file?</p>
+<h2 id="part-3"><span>03</span>A road beyond the gates</h2>
+<figure class="spread"><div class="pair"><img src="guide/gates-s.webp" srcset="guide/gates-s.webp 640w, guide/gates.webp 1280w" sizes="(max-width:700px) 92vw, 480px" loading="lazy" decoding="async" width="1280" height="720" alt="Lara facing the road through the open manor gates"><img src="guide/road-s.webp" srcset="guide/road-s.webp 640w, guide/road.webp 1280w" sizes="(max-width:700px) 92vw, 480px" loading="lazy" decoding="async" width="1280" height="720" alt="Running down the A37 in low sunlight"></div><figcaption>The manor gates and the A37 in the development build. The road is marked SLOW. Good luck with that.</figcaption></figure>
+<p>A distant hill looks quite convincing from the front steps of the manor. The trouble with Lara is that if she can see a hill, she’ll want to go there.</p>
+<p>In the countryside around Westborough we had to match two things up. One was the landscape on screen. The other was the ground under Lara’s boots. We set the floor heights, cut connections between rooms and made sure walls stopped her where they should. Checking a bridge meant walking across it, then going down to the riverbank to look up at it.</p>
+<p><a href="history.html#releases&amp;version=2.6.0-beta">2.6.0 beta</a> took us out of the house to a church, a beach and a snowy mountain path. In <a href="history.html#releases&amp;version=2.8.0-beta">2.8.0 beta</a> we parked a motorbike by the front door. By <a href="history.html#releases&amp;version=2.9.0-beta">2.9.0 beta</a> Lara could drive round our first town, Westborough. Time to try the roads we’d made on foot with two wheels, then four.</p>
+<p>Once the road was there, Lara needed a reason to take it. In <a href="history.html#releases&amp;version=2.10.0-beta">2.10.0 beta</a> the phone rings in her room. The call sends her to the Rust &amp; Rain to meet Larson and Natla. Getting to the meeting has become part of the adventure.</p>
+<p>The road changed again at dusk. From <a href="history.html#releases&amp;version=2.11.0-beta">2.11.0 beta</a> onwards, the sun sets behind the church, the clouds turn red and the lights of the town come out as the moon rises over the water. Try driving the same road on a wet night. See how much earlier you brake for the same bend.</p>
+<h2 id="part-4"><span>04</span>Where to put picture number 256</h2>
+<p>As we added brickwork, roof tiles and paving stones, we ran up against a limit in the remaster’s HD graphics. Each corner of a wall had just one byte to say which picture belonged on it. The highest number we could write there was 255.</p>
+<p>Making that field wider would shift everything that followed it in the file. So we looked next door. The neighbouring number controlled how much a point could sway or ripple. It could hold a negative value. Did it ever use one?</p>
+<p>We checked <strong>50,331,648 vertices</strong> across 64 level files in the first three games. Not one.</p>
+<p>For pictures from 256 onwards, a negative value now tells the graphics card to unpack two numbers from that space. One carries the rest of the picture number, the other the strength of the movement. We lose a little precision in the movement on those new vertices. The old ones keep their full precision. With changes to the picture list, the loader and the code that reads the numbers on the graphics card, a level can now use up to <strong>2,047 HD texture layers</strong>.</p>
+<p>There was one more question. How do you send someone a house made out of three games they already own?</p>
+<p>In <a href="history.html#releases&amp;version=3.0.0">3.0.0</a> we started sending the instructions. On first launch with the optional Lara’s Home expansion, the builder reads the player’s own installation. It starts with the training level called <code>GYM</code> in the first game, draws on the grounds from the second and takes climbing animations from the third. It assembles the new Lara’s Home on that PC, keeping a backup of the files it replaces. The builder leaves the files for the second and third games untouched.</p>
+<h2 id="part-5"><span>05</span>Inside Room 253</h2>
+<p><a href="history.html#releases&amp;version=4.0.0">Kingsmere opened in 4.0.0</a>. Follow the A37 from the house, cross the ridge and you’re in an English port town in 1997. The usable ground in Room 253 measures 512 squares by 512. We cut two-way passages along the edge where it meets the ridge. Dive into the river or off the quay and you slip downstairs into Room 179.</p>
+<p>Why 179? We had an empty room left over from building the sky. To save a room number we gave its slot to the water. Lara now swims in what used to be a piece of sky.</p>
+<figure class="spread"><a href="guide.html#liner"><img src="guide/liner-s.webp" srcset="guide/liner-s.webp 640w, guide/liner.webp 1280w" sizes="(max-width:700px) 92vw, 960px" loading="lazy" decoding="async" width="1280" height="720" alt="Lara under the cranes beside the liner at Ocean Quay"></a><figcaption>Ocean Quay, Room 253. Below the waterline, Room 179.</figcaption></figure>
+<p>Now try building a gentle slope out of steps. In Kingsmere, when the game asks how high the ground is, TRR looks up the precise height at that spot. Lara, the tyres of a passing car, a pedestrian and the camera all get the same answer. Even the small drop from the pavement to the road matters.</p>
+<p>While you’re looking at the fish stall in the market, there’s little point drawing every window frame on the far side of the docks. The game gets a room, a floor and the ways through to its neighbours. TRR draws the streets separately. The graphics card discards objects out of view and, in the distance, a single flat picture can stand in for a whole façade.</p>
+<p>A similar idea works for people. Kingsmere has 9,000 residents. Say one of them leaves home in the morning, walks to the market and heads back around lunchtime. While Lara’s swimming lengths at home, do we really need to know how many times that shopper has put her left foot forward?</p>
+<p>A home, a job and a few habits give each resident a timetable. When Lara arrives we can work out who ought to be nearby at that time on that particular day, and pick up their walk from there. At close quarters they make room for each other. If they see Lara do something, they might tell a neighbour about it later.</p>
+<p>These days it’s quite possible for someone playing the game to find a corner before I do. Since <a href="history.html#releases&amp;version=4.2.0">4.2.0</a>, if you trip over a kerb or find another phantom wall on the map, you can press <kbd>F2</kbd> on the spot and send me a report with a picture.</p>
+<p>In the development build, you can catch a few words of <a href="guide.html#street-voices">a conversation in the street</a> as you walk past, or walk straight into a cabin on <a href="guide.html#cable-car">a cable car that never stops</a>. Some of the photographs here also show work for the next update.</p>
+<figure class="spread"><div class="pair"><a href="guide.html#market"><img src="guide/market-s.webp" srcset="guide/market-s.webp 640w, guide/market.webp 1280w" sizes="(max-width:700px) 92vw, 480px" loading="lazy" decoding="async" width="1280" height="720" alt="Lara among shoppers and market stalls beneath the clock"></a><a href="guide.html#awnings"><img src="guide/awnings-s.webp" srcset="guide/awnings-s.webp 640w, guide/awnings.webp 1280w" sizes="(max-width:700px) 92vw, 480px" loading="lazy" decoding="async" width="1280" height="720" alt="Lara airborne beside the market clock above the striped awnings"></a></div><figcaption>Market Square at street level and from a little higher up. The springy awnings in the second picture are from a development build.</figcaption></figure>
+<p>After a lap of the town, I find myself looking up at the clock in Market Square. There’s a striped awning beside it, and on the far side of the street a roof that looks just out of reach.</p>
+<p>All that work to lay roads, build cars and give nine thousand people somewhere to live, and my first thought is still the same.</p>
+<p><strong>I reckon I could make that with a run-up.</strong></p>
+</div>
+</article>
+<aside class="extras">
+<a class="film-link" href="https://youtu.be/x7oLl01F9Y8">
+<img src="guide/steps-s.webp" srcset="guide/steps-s.webp 640w, guide/steps.webp 1280w" sizes="(max-width:700px) 92vw, 480px" loading="lazy" decoding="async" width="1280" height="720" alt="">
+<div><small>Development trailer &nbsp; / &nbsp; 01:53</small>
+<h2>The Tide</h2><span>Watch on YouTube ↗</span></div>
+</a>
+<details><summary>Read the code and development notes</summary>
+<ul><li><a href="https://github.com/linerec/tr1-remastered-remastered/blob/315be14f0fce9a4259b0caaff68d3fc728755224/docs/DEVELOPMENT.md#L716-L733">The door on the map ↗</a></li>
+<li><a href="https://github.com/linerec/tr1-remastered-remastered/blob/315be14f0fce9a4259b0caaff68d3fc728755224/src/wide_tex.h#L1-L24">The 256th texture ↗</a></li>
+<li><a href="https://github.com/linerec/tr1-remastered-remastered/blob/315be14f0fce9a4259b0caaff68d3fc728755224/laras_home/README.md">Building Lara’s Home ↗</a></li>
+<li><a href="https://github.com/linerec/tr1-remastered-remastered/blob/315be14f0fce9a4259b0caaff68d3fc728755224/laras_home/city/level.py#L22-L25">Rooms 253 and 179 ↗</a></li>
+<li><a href="https://github.com/linerec/tr1-remastered-remastered/blob/315be14f0fce9a4259b0caaff68d3fc728755224/src/city_world.cpp#L1-L14">Ground height ↗</a></li>
+<li><a href="https://github.com/linerec/tr1-remastered-remastered/blob/315be14f0fce9a4259b0caaff68d3fc728755224/src/city_gl.cpp#L1-L3">Drawing the streets ↗</a></li>
+<li><a href="https://github.com/linerec/tr1-remastered-remastered/blob/315be14f0fce9a4259b0caaff68d3fc728755224/src/city_walkers.h#L1-L118">A resident’s day ↗</a></li></ul></details>
+<div class="trails"><a class="trail" href="history.html#releases&amp;order=old">Releases from the beginning <span>→</span></a><a class="trail" href="kingsmere.html">Explore Kingsmere in 3D <span>→</span></a></div>
+</aside>
+</main>
+<footer><div class="inner"><div><b>TRR</b> <span>Unofficial fan mod. The game and trademarks belong to their respective owners.</span></div><a href="https://github.com/linerec/tr1-remastered-remastered">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
+</body></html>

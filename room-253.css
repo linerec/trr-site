@@ -1,0 +1,101 @@
+/* The long read in the development journal. */
+.vista {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  color:var(--paper);
+  background:var(--pine);
+}
+.vista img,.vista::after {
+  position:absolute;
+  inset:0;
+  height:100%;
+  width:100%;
+  z-index:-1;
+}
+.vista img {left:17%;width:83%;object-fit:cover;object-position:center 55%}
+.vista::after {
+  content:"";
+  background:linear-gradient(#081814b8,transparent 35%,#0719125e),
+             linear-gradient(90deg,#0d241f 17%,#0d241fdf 30%,#0d241f61 51%,transparent 68%);
+}
+.vista .inner {padding:clamp(164px,16vw,254px) 0 clamp(74px,8.6vw,150px)}
+.vista .kicker {color:var(--accent);gap:12px}
+.vista .kicker a:hover {text-decoration:underline}
+.vista h1 {font-size:clamp(62px,6.7vw,106px);line-height:1.03;margin:24px 0}
+html:lang(ko) .vista h1 {font-size:clamp(40px,4.55vw,78px);line-height:1.25}
+.vista p {font-size:clamp(17px,1.45vw,22px);line-height:1.45;max-width:33ch;text-wrap:balance;text-shadow:0 1px 4px #0009}
+html:lang(ko) .vista p {max-width:none;letter-spacing:-.03em}
+.prose,.extras {width:min(680px,88%);margin-inline:auto}
+.prose {font:20px/1.75 var(--title);margin-block:clamp(46px,6vw,90px) 50px}
+html:lang(ko) .prose {font:inherit;font-size:18px;line-height:1.96;letter-spacing:-.023em}
+.prose p {margin:1.13em 0;text-wrap:pretty}
+.prose p:first-child {font-size:1.26em;line-height:1.6}
+.prose p:last-child,.prose p:nth-child(2) {color:var(--olive);font:1.5em/1.5 var(--title);letter-spacing:-.045em}
+.prose h2 {margin:1.8em 0 .64em;font:700 clamp(31px,3.3vw,44px)/1.24 var(--title);text-wrap:balance}
+html:lang(ko) .prose h2 {font-size:clamp(26px,3vw,38px);line-height:1.4;letter-spacing:-.055em}
+.prose h2 span {display:flex;align-items:center;gap:14px;margin-bottom:13px;font:italic 18px Georgia;letter-spacing:0;color:var(--ochre)}
+.prose h2 span::after {content:"";width:52px;border-top:1px solid}
+.prose p a,.extras li a {color:var(--ochre);text-decoration:underline;text-underline-offset:.19em;text-decoration-thickness:1px}
+.prose p a:hover,.extras li a:hover {color:var(--pine)}
+.prose figure {margin-block:2.2em}
+.prose .spread {width:min(960px,92vw);margin-left:calc((100% - min(960px,92vw))/2)}
+.spread .pair {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.spread a,.spread img {display:block;width:100%;height:auto}
+.spread figcaption,.door-plan figcaption {font:14px/1.65 Arial,"Malgun Gothic",sans-serif;color:var(--text);padding-top:13px}
+.floorplan {
+  display:grid;
+  align-items:center;
+  grid-template-columns:auto 1fr auto;
+  background:var(--pine);
+  padding:clamp(14px,3vw,28px);
+  color:var(--paper);
+  font:600 15px/1.4 Arial,"Malgun Gothic",sans-serif;
+}
+.floorplan svg {display:block;width:100%;margin-top:12px;grid-column:1/-1;grid-row:2}
+.floorplan input {width:20px;height:20px;accent-color:var(--accent);margin:0 10px 0 0;cursor:pointer}
+.floorplan label {display:flex;align-items:center;cursor:pointer;min-height:44px}
+.floorplan .result {color:var(--accent);font-weight:400}
+.floorplan input:not(:checked) ~ .clearway,.floorplan input:not(:checked) ~ svg .clearway,
+.floorplan input:checked ~ .shut,.floorplan input:checked ~ svg .shut {display:none}
+.extras {margin-bottom:clamp(55px,7vw,100px)}
+.film-link {display:grid;grid-template-columns:48% 1fr;align-items:center;gap:6%;background:var(--pine);color:var(--paper);margin-bottom:32px}
+.film-link div {padding:18px 18px 18px 0}
+.film-link img {width:100%;height:100%;object-fit:cover}
+.film-link small,.film-link span {color:var(--accent)}
+.film-link small {font-size:10px;letter-spacing:.15em}
+.film-link h2 {font-size:clamp(34px,3vw,48px);margin:8px 0}
+.film-link span,.extras details {font-size:15px}
+.film-link:hover span {text-decoration:underline}
+.extras ul {padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 26px}
+.extras details {border-bottom:1px solid var(--thin)}
+@media(max-width:900px){
+  .vista .inner {width:90%}
+  .vista .kicker {font-size:10px;letter-spacing:1.6px}
+  .vista p {font-size:16px;max-width:28ch}
+}
+@media(max-width:760px){
+  .vista img {width:100%;height:clamp(275px,71vw,430px);left:0;object-position:center 55%}
+  .vista::after {background:linear-gradient(#071c18c9,transparent 32%,transparent 58%,var(--pine));height:clamp(275px,71vw,430px)}
+  .vista .inner {padding:calc(clamp(275px,71vw,430px) - 24px) 0 44px}
+  .vista h1 {font-size:clamp(48px,10vw,69px);margin:16px 0}
+  html:lang(ko) .vista h1 {font-size:clamp(31px,7.6vw,48px)}
+  .vista p {max-width:none}
+  .prose {font-size:18px}
+  html:lang(ko) .prose {font-size:16.5px;line-height:1.9}
+  .prose figure {margin-block:1.8em}
+  .spread figcaption,.door-plan figcaption {font-size:13px}
+  .floorplan {font-size:14px}
+  .floorplan svg {margin-top:5px}
+  .extras ul {grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .spread .pair,.film-link {grid-template-columns:1fr}
+  .film-link {gap:0}
+  .film-link img {aspect-ratio:2.3;height:auto}
+  .film-link div {padding:20px 24px}
+}
+@media(max-width:380px){
+  .vista .kicker {gap:7px;letter-spacing:.9px}
+  .vista .kicker::before {width:20px}
+}
