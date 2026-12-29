@@ -1,8 +1,8 @@
 // The page: loads the town from coarse to fine, keeps the clock, and ties the signs and dials to it.
-import {Town, TOP} from './town.js?3e8b182d';
-import {Mover, wrap} from './move.js?3e8b182d';
-import {Walk, EYE} from './walk.js?3e8b182d';
-import {sky as skyAt} from './time.js?3e8b182d';
+import {Town, TOP} from './town.js?ebf51274';
+import {Mover, wrap} from './move.js?ebf51274';
+import {Walk, EYE} from './walk.js?ebf51274';
+import {sky as skyAt} from './time.js?ebf51274';
 
 // Two languages, by the page's own; data-edition="site": the public page (tools: web/site.py), without rooms, news and notes for us.
 const site = document.body.dataset.edition === 'site', korean = document.documentElement.lang === 'ko', say = (ko, en) => korean ? ko : en;
@@ -19,7 +19,7 @@ const crew = [], calls = new Map();
 let calling = 0, got = 0, due = 3e6;
 function hire(n) {
   for (let i = 0; i < n; ++i) {
-    const w = new Worker(new URL('unpack.js?3e8b182d', import.meta.url));
+    const w = new Worker(new URL('unpack.js?ebf51274', import.meta.url));
     w.postMessage({base: new URL('.', import.meta.url).href});
     w.busy = 0;
     w.onmessage = ({data}) => {
@@ -248,8 +248,29 @@ $('note').onsubmit = e => {
   if (db) { const {id, ...rest} = p; db.doc('pins/' + id).set({...rest, sent: 1}).then(() => { p.sent = 1; saved('pins', pins); }).catch(() => {}); }
 };
 $('link').onclick = () => copy(tell(), say('이 자리의 주소를 복사했습니다', 'Copied the address of this view'));
+// A name on the picture is a way there: press it. (The names take no presses themselves, so the ground under them can still be dragged.)
+function tagAt(x, y) {
+  if (placing || inside()) return null;
+  const slack = touch ? 12 : 4;
+  let best = null, near = 1e9;
+  for (const t of tags) if (t.on) {
+    const r = t.e.getBoundingClientRect(), dx = Math.max(r.left - x, x - r.right, 0), dy = Math.max(r.top - y, y - r.bottom - 8, 0), d = Math.hypot(dx, dy);
+    if (d <= slack && d < near) { near = d; best = t; }
+  }
+  return best;
+}
+canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons) canvas.style.cursor = tagAt(e.clientX, e.clientY) ? 'pointer' : ''; });
+let lastTap = [0, 0, 0];
 move.tap = (x, y) => {
   sheet(null);
+  const r = canvas.getBoundingClientRect(), px = r.left + x * r.width, py = r.top + y * r.height, t = tagAt(px, py), now = performance.now();
+  const twice = now - lastTap[0] < 420 && Math.hypot(px - lastTap[1], py - lastTap[2]) < 28;
+  lastTap = [twice || t ? 0 : now, px, py];
+  if (t) { canvas.style.cursor = ''; t.go(); return; }
+  if (twice && !placing && !inside() && move.mode === 'map') {                   // two presses on a spot: there
+    const at = point(x, y);
+    if (at) { hint(''); move.fly({x: at.x ?? at[0], y: at.y ?? at[1], z: at.z ?? at[2], dist: Math.max(60 * M, move.dist * .4)}); touched(); return; }
+  }
   if (placing) { const at = point(x, y); if (at) { placing.at = at; const c = $('cross'); c.style.left = x * 100 + '%'; c.style.top = y * 100 + '%'; } }
   $('pins').querySelectorAll('span').forEach(s => s.remove());
 };
@@ -258,9 +279,9 @@ move.tap = (x, y) => {
 let tags = [];
 function makeTags() {
   const out = [];
-  for (const [kind, id, name, , u, v, over, , , , since] of guide.places) out.push({name, kind, since, home: id === 'home', p: [u * S, (over + (kind === 'sight' || kind === 'country' ? 16 : 6)) * M, v * S], w: kind === 'quarter' ? 3 : 2});
-  for (const [name, since, , line] of guide.streets) for (const part of line.slice(0, 2)) if (part.length > 1) { const m = part[part.length >> 1]; out.push({name, kind: 'street', since, p: [m[0] * S, 500, m[1] * S], w: 1}); }
-  out.push({name: 'KINGSMERE', kind: 'town', p: [236 * S, 95 * M, 250 * S], w: 3});              // seen from the hills
+  for (const p of guide.places) { const [kind, id, name, , u, v, over, , , , since] = p; out.push({go: () => visit(p), name, kind, since, home: id === 'home', p: [u * S, (over + (kind === 'sight' || kind === 'country' ? 16 : 6)) * M, v * S], w: kind === 'quarter' ? 3 : 2}); }
+  for (const s of guide.streets) { const [name, since, , line] = s; for (const part of line.slice(0, 2)) if (part.length > 1) { const m = part[part.length >> 1]; out.push({go: () => street(s), name, kind: 'street', since, p: [m[0] * S, 500, m[1] * S], w: 1}); } }
+  out.push({go: wholeTown, name: 'KINGSMERE', kind: 'town', p: [236 * S, 95 * M, 250 * S], w: 3});              // seen from the hills
   tags = out.map(t => { const e = document.createElement('span'); e.textContent = t.name; e.className = t.kind; e.hidden = true; $('labels').append(e); return {...t, e, on: false}; });
 }
 function drawTags() {
@@ -316,12 +337,15 @@ const GROUPS = [['country', say('라라의 집과 교외', "Lara's Home and the 
 function search(q) {
   q = q.trim().toLowerCase();
   const fits = (...t) => !q || t.some(s => s.toLowerCase().includes(q)), out = [];
+  const rank = (...t) => q ? Math.min(...t.map(s => { s = s.toLowerCase(); return s.startsWith(q) ? 0 : s.includes(' ' + q) ? 1 : 2; })) : 0;
   const row = (en, ko, f) => { const b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'); n.textContent = en; s.textContent = ko; b.append(n, s); b.onclick = () => { sheet(null); f(); }; return b; };
   const head = t => { const h = document.createElement('h3'); h.textContent = t; return h; };
+  const groups = [];
   for (const [k, title] of GROUPS) {
-    const r = guide.places.filter(p => p[0] === k && fits(p[2], p[3]));
-    if (r.length) out.push(head(title), ...r.map(p => row(p[2], say(p[3], p[10] > 0 ? 'since ' + p[10] : ''), () => visit(p))));
+    const r = guide.places.filter(p => p[0] === k && fits(p[2], p[3])).sort((a, b) => rank(a[2], a[3]) - rank(b[2], b[3]));
+    if (r.length) groups.push([rank(r[0][2], r[0][3]), head(title), ...r.map(p => row(p[2], say(p[3], p[10] > 0 ? 'since ' + p[10] : ''), () => visit(p)))]);
   }
+  for (const [, ...g] of groups.sort((a, b) => a[0] - b[0])) out.push(...g);
   const st = guide.streets.filter(s => fits(s[0], say('거리', 'street')));
   if (st.length) out.push(head(say('거리', 'Streets')), ...st.map(s => row(s[0], say(s[1] + '년', 'since ' + s[1]), () => street(s))));
   const rooms = stage?.index?.filter(r => fits(r.title, r.group)) || [];
@@ -338,6 +362,7 @@ function visit([kind, , , , u, v, over, yaw, pitch, dist]) {
   const tall = canvas.clientHeight > canvas.clientWidth ? 1.35 : 1;
   move.fly({x: u * S, y: over * M, z: v * S, yaw, pitch: -pitch, dist: dist * tall * M}); shown('map'); touched();
 }
+function wholeTown() { sheet(null); backToTown(); hint(''); move.fly({x: 236 * S, y: 0, z: 262 * S, yaw: -24, pitch: -34, dist: 560 * M}); shown('map'); touched(); }
 function street([, , , parts]) {
   backToTown();
   const line = parts[0], i = line.length >> 1, a = line[i - 1], b = line[i], yaw = Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI, x = (a[0] + b[0]) / 2 * S, z = (a[1] + b[1]) / 2 * S;
@@ -357,7 +382,10 @@ function drawNews() {
     im.src = e.picture; im.alt = e.text; im.loading = i < 2 ? 'eager' : 'lazy'; im.width = e.w; im.height = e.h;
     t.textContent = day(e.date); t.dateTime = e.date; p.textContent = e.text;
     a.append(im, t, p);
-    if (e.at) { const b = document.createElement('button'); b.textContent = '거기로 가기'; b.onclick = () => { sheet(null); const q = guide.places.find(k => k[1] === e.at); if (q) visit(q); else { mine = e.at; follow(e.at); } }; a.append(b); }
+    if (e.at || e.room) {
+      const b = document.createElement('button'), there = () => { sheet(null); if (e.room) { loader().then(s => s.enter(e.room)); return; } const q = guide.places.find(k => k[1] === e.at); if (q) visit(q); else { mine = e.at; follow(e.at); } };
+      b.textContent = '거기로 가기'; b.onclick = there; im.onclick = there; im.style.cursor = 'pointer'; a.append(b);
+    }
     return a;
   }));
   if (news[0]) { $('newspic').src = news[0].picture; $('newspic').hidden = false; }
@@ -395,8 +423,7 @@ $('ways').append(...WAYS.map(([id, ko, en]) => {
   b.className = 'plate'; b.textContent = say(ko, en);
   b.onclick = () => {
     if (id) { const p = guide?.places.find(q => q[1] === id); if (p) { sheet(null); visit(p); } return; }
-    sheet(null); backToTown(); hint('');
-    move.fly({x: 236 * S, y: 0, z: 262 * S, yaw: -24, pitch: -34, dist: 560 * M}); shown('map'); touched();
+    wholeTown();
   };
   return b;
 }));
@@ -554,7 +581,7 @@ async function start() {
   // The first picture: tables, fronts, the ground nearest by, and everything else in its coarsest shape.
   const core = ask('core', {name: 'core.bin'}), low = ask('colours', {names: ['t/c128.webp'], size: 128, cols: 8, count: 0, cut: [], told: true});
   const far = ask('model', {name: 'far.bin', told: true}), lay = n => ask('model', {name: n, told: true}), near = first.map(lay);
-  fetch(new URL('places.json?3e8b182d', import.meta.url)).then(r => r.json()).then(g => { guide = g; makeTags(); const s = move.still; move.still = true; named(location.hash.slice(1)); move.still = s; });      // whoever comes by a link is there at once
+  fetch(new URL('places.json?ebf51274', import.meta.url)).then(r => r.json()).then(g => { guide = g; makeTags(); const s = move.still; move.still = true; named(location.hash.slice(1)); move.still = s; });      // whoever comes by a link is there at once
   const c = await core;
   mark('core');
   list.core = c.head;

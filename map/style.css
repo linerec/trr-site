@@ -30,6 +30,8 @@ header>*{pointer-events:auto}
 .inside #ways,.walk #ways{visibility:hidden}
 @media(max-width:1180px){header{flex-wrap:wrap}#ways{order:9;flex:1 0 100%;margin:-2px calc(var(--r)*-1) 0 calc(var(--l)*-1);padding:0 var(--r) 6px var(--l)}#ways button{min-height:44px;padding:0 14px;font-size:15px}#hint{top:calc(var(--t) + 126px)!important}}
 #sign{display:grid;grid-template-columns:minmax(0,auto) auto;column-gap:12px;align-items:center;padding:9px 13px 9px 15px;text-align:left;min-height:52px;max-width:min(66vw,420px)}
+/* the ways beside it stay where they are when the name changes */
+@media(min-width:1181px){#sign{width:248px;grid-template-columns:minmax(0,1fr) auto}}
 #where{font:700 21px/1.1 var(--en);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ward{font:600 14px/1.2 var(--en);color:var(--red);grid-row:2;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ward:empty{display:none}

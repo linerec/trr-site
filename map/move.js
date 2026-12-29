@@ -1,7 +1,7 @@
 // Three ways to go about: over the map, in the air, on foot. One camera, turned by mouse, keys and fingers.
 // Yaw 0 looks north and grows clockwise; pitch is up positive. Lengths in city units (1024 a block, 434 a metre).
-import {EYE} from './walk.js?3e8b182d';
-import {dot, norm} from './town.js?3e8b182d';
+import {EYE} from './walk.js?ebf51274';
+import {dot, norm} from './town.js?ebf51274';
 
 const S = 1024, M = 434, RAD = Math.PI / 180, SIZE = 512 * S;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

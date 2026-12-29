@@ -1,6 +1,6 @@
 // The programs: fronts made of modules, things and ground in one, far fronts as pictures, land, sea, sky, lamps from afar.
-import {head, facade, vary, cast, common, surface, water} from './glsl.js?3e8b182d';
-import {windows, paint} from './glsl-town.js?3e8b182d';
+import {head, facade, vary, cast, common, surface, water} from './glsl.js?ebf51274';
+import {windows, paint} from './glsl-town.js?ebf51274';
 export {head};
 
 export const meshVs = `
