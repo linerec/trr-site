@@ -2,6 +2,7 @@
 // and the original public commit messages come directly from the archive.
 (() => {
   const versions = {
+    '5.0.0':['Kingsmere, a city to play in','A seafront with real waves and tides, six underground stations, Beacon Hill and a cable car. Climb the roofs, swim the sea, walk through four seasons, with the camera closer to Lara.'],
     '4.2.1':['Lara’s Home is built again','On a newly installed copy Lara’s Home and Kingsmere were never built. Now they are built from your own games the first time you start.'],
     '4.2.0':['One button, no account','What you write with F2 goes out with one button and no account. Only the maker of TRR reads it, and neither your name nor your network address is kept.'],
     '4.1.1':['It waits until you are back','After F2 the game stands still while you send the page from your browser, and goes on when you return to its window.'],
